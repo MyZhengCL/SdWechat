@@ -1,0 +1,2709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>石雕城内容运营原型</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      --bg: #eee5d5;
+      --paper: #f8f3ea;
+      --surface: rgba(255, 251, 245, 0.86);
+      --surface-strong: #fffdf9;
+      --ink: #1f1a17;
+      --muted: #6e6258;
+      --line: rgba(105, 82, 62, 0.14);
+      --line-strong: rgba(105, 82, 62, 0.24);
+      --brand: #9c4f2e;
+      --brand-deep: #6e351d;
+      --brand-soft: #f2d8c8;
+      --accent: #c78b4d;
+      --success: #2f7d57;
+      --danger: #bf4a3b;
+      --shadow-soft: 0 18px 40px rgba(67, 38, 18, 0.10);
+      --shadow-card: 0 12px 28px rgba(84, 48, 24, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.9), transparent 28%),
+        radial-gradient(circle at top right, rgba(199,139,77,0.18), transparent 26%),
+        linear-gradient(180deg, #efe7da 0%, #e6dac7 45%, #e3d7c4 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 22px 22px;
+      opacity: 0.3;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.45), transparent 90%);
+    }
+
+    .page {
+      position: relative;
+      max-width: 420px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 18px 16px 110px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: -18px -16px 16px;
+      padding: 18px 16px 14px;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(180deg, rgba(248,243,234,0.95), rgba(248,243,234,0.72));
+      border-bottom: 1px solid rgba(126, 99, 78, 0.08);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 266px;
+      padding: 20px;
+      border-radius: 32px;
+      background:
+        linear-gradient(180deg, rgba(30, 18, 11, 0.02), rgba(30, 18, 11, 0.62)),
+        url("门户.png") center/cover no-repeat;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.24), transparent 40%),
+        linear-gradient(180deg, transparent 20%, rgba(38,22,14,0.72) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      color: #fff7f0;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ghost-chip,
+    .primary-chip {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .primary-chip {
+      color: #fff;
+      background: linear-gradient(135deg, #bb6840, #8f4021);
+      box-shadow: 0 10px 24px rgba(84, 33, 13, 0.24);
+    }
+
+    .ghost-chip {
+      color: #fff6f0;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(10px);
+    }
+
+    .overview {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0 6px;
+    }
+
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+      padding: 16px 14px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(250,245,238,0.96));
+      border: 1px solid rgba(113, 88, 68, 0.10);
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      right: -16px;
+      bottom: -16px;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(199,139,77,0.20), transparent 66%);
+    }
+
+    .stat-label {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--brand-deep);
+    }
+
+    .section {
+      margin-top: 18px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .link-button {
+      border: none;
+      padding: 0;
+      background: transparent;
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .panel {
+      padding: 16px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, rgba(255,253,249,0.9), rgba(252,248,241,0.96));
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-chip {
+      border: 1px solid rgba(125, 97, 76, 0.16);
+      background: rgba(255,255,255,0.82);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms ease, background 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+
+    .filter-chip.active {
+      color: #fff;
+      background: linear-gradient(135deg, #bb6840, #8f4021);
+      border-color: transparent;
+      box-shadow: 0 10px 22px rgba(143, 64, 33, 0.20);
+    }
+
+    .content-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .content-card {
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(125, 97, 76, 0.12);
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .content-media {
+      width: 100%;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #efe7dc;
+      aspect-ratio: 16 / 10;
+      display: grid;
+      place-items: center;
+    }
+
+    .content-media img,
+    .content-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .content-media-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+      padding: 8px;
+    }
+
+    .content-media-gallery button {
+      border: none;
+      padding: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      background: #ddd1c1;
+    }
+
+    .content-media-gallery button img,
+    .content-media-gallery button video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .content-media-more {
+      display: grid;
+      place-items: center;
+      color: #fff7f0;
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(135deg, rgba(75, 44, 24, 0.86), rgba(43, 26, 15, 0.90));
+    }
+
+    .content-media-doc {
+      display: grid;
+      gap: 8px;
+      justify-items: center;
+      color: #7b6759;
+      font-size: 12px;
+    }
+
+    .content-media-doc::before {
+      content: "DOC";
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: rgba(187,104,64,0.14);
+      color: var(--brand-deep);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .content-card:hover,
+    .list-item:hover,
+    .action-card:hover,
+    .stat-card:hover,
+    .filter-chip:hover,
+    .ghost-chip:hover,
+    .primary-chip:hover,
+    .solid-btn:hover,
+    .secondary-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .content-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--brand-deep);
+      background: rgba(243, 226, 211, 0.72);
+    }
+
+    .content-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .content-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(125, 97, 76, 0.16);
+      font-size: 12px;
+      color: #8f7a6c;
+    }
+
+    .list-card {
+      display: grid;
+      gap: 10px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(125, 97, 76, 0.12);
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .list-item.active {
+      background: linear-gradient(135deg, rgba(187,104,64,0.10), rgba(255,248,243,0.94));
+      border-color: rgba(156, 79, 46, 0.28);
+      box-shadow: 0 12px 24px rgba(143, 64, 33, 0.10);
+    }
+
+    .list-title {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .list-meta {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .list-index {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--brand-deep);
+      background: rgba(243, 226, 211, 0.78);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .category-shell {
+      overflow: hidden;
+      border-radius: 28px;
+      background: #ffffff;
+      border: 1px solid rgba(125, 97, 76, 0.08);
+      box-shadow: var(--shadow-card);
+    }
+
+    .category-topbar {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      background: #ffffff;
+    }
+
+    .category-search {
+      height: 44px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 24px;
+      background: #f6f6f6;
+      color: #9b9b9b;
+      font-size: 14px;
+    }
+
+    .category-search input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #2a2a2a;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .category-search input::placeholder {
+      color: #9b9b9b;
+    }
+
+    .category-toolbar {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: rgba(243, 226, 211, 0.9);
+      color: var(--brand-deep);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .category-layout {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      min-height: 560px;
+    }
+
+    .category-sidebar {
+      background: #f6f6f6;
+      padding: 10px 0;
+    }
+
+    .category-nav-item {
+      width: 100%;
+      border: none;
+      border-left: 3px solid transparent;
+      background: transparent;
+      color: #343434;
+      padding: 18px 10px;
+      text-align: center;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .category-nav-item.active {
+      background: #ffffff;
+      color: #2ea7ff;
+      border-left-color: #2ea7ff;
+      font-weight: 700;
+    }
+
+    .category-main {
+      padding: 18px 16px 28px;
+      background: #ffffff;
+    }
+
+    .category-group-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #222222;
+    }
+
+    .category-group-title::before,
+    .category-group-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #efefef;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px 18px;
+    }
+
+    .category-list-view {
+      padding: 18px 16px 26px;
+      background: #ffffff;
+    }
+
+    .category-list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .category-back-btn {
+      border: none;
+      background: transparent;
+      color: var(--brand-deep);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .category-list-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .category-list-card {
+      border: 1px solid rgba(125, 97, 76, 0.10);
+      border-radius: 22px;
+      overflow: hidden;
+      background: #fffdf9;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(60, 34, 18, 0.08);
+    }
+
+    .category-list-card .content-media {
+      margin-bottom: 0;
+      border-radius: 0;
+      aspect-ratio: 1 / 1;
+    }
+
+    .category-list-card-body {
+      padding: 12px;
+    }
+
+    .category-list-card-title {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #2a211c;
+      word-break: break-word;
+    }
+
+    .category-card {
+      border: none;
+      padding: 0;
+      background: transparent;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .category-card-thumb {
+      width: 94px;
+      height: 94px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: #f5f5f5;
+      display: grid;
+      place-items: center;
+    }
+
+    .category-card-thumb.has-preview {
+      overflow: hidden;
+      background: #ece7e1;
+    }
+
+    .category-card-thumb.has-preview img,
+    .category-card-thumb.has-preview video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .category-card-thumb::before {
+      content: "";
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background:
+        linear-gradient(#a8a8a8, #a8a8a8) left top / 17px 17px no-repeat,
+        linear-gradient(#d2d2d2, #d2d2d2) right top / 17px 17px no-repeat,
+        linear-gradient(#d2d2d2, #d2d2d2) left bottom / 17px 17px no-repeat,
+        linear-gradient(#a8a8a8, #a8a8a8) right bottom / 17px 17px no-repeat;
+    }
+
+    .category-card-name {
+      font-size: 14px;
+      color: #2a2a2a;
+      line-height: 1.45;
+    }
+
+    .category-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-item {
+      display: grid;
+      gap: 8px;
+    }
+
+    .form-item label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #4d4138;
+    }
+
+    .form-item input,
+    .form-item select,
+    .form-item textarea {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid rgba(125, 97, 76, 0.18);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,0.88);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .form-item textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    .form-item input:focus,
+    .form-item select:focus,
+    .form-item textarea:focus {
+      border-color: rgba(156, 79, 46, 0.50);
+      box-shadow: 0 0 0 4px rgba(156, 79, 46, 0.10);
+      background: #fff;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .solid-btn,
+    .secondary-btn {
+      min-height: 50px;
+      border-radius: 18px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .solid-btn {
+      color: #fff;
+      background: linear-gradient(135deg, #bb6840, #8f4021);
+      box-shadow: 0 14px 28px rgba(143, 64, 33, 0.20);
+    }
+
+    .secondary-btn {
+      color: var(--brand-deep);
+      background: rgba(243, 226, 211, 0.92);
+      border: 1px solid rgba(156, 79, 46, 0.14);
+    }
+
+    .message-box {
+      min-height: 18px;
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .message-box.success {
+      color: var(--success);
+    }
+
+    .message-box.error {
+      color: var(--danger);
+    }
+
+    .message-box.info {
+      color: var(--muted);
+    }
+
+    .empty-state {
+      display: none;
+      padding: 18px 16px;
+      text-align: center;
+      border-radius: 20px;
+      border: 1px dashed rgba(156, 79, 46, 0.22);
+      background: rgba(252, 245, 238, 0.85);
+      color: var(--brand);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .publish-trigger {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: end;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(20, 14, 10, 0.42);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: min(420px, 100%);
+      max-height: min(80dvh, 760px);
+      overflow: auto;
+      padding: 18px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,253,249,0.98), rgba(248,241,233,0.98));
+      box-shadow: 0 24px 44px rgba(39, 21, 10, 0.22);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .form-tip {
+      margin: -2px 0 4px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #8a7769;
+    }
+
+    .upload-preview-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .upload-preview-card,
+    .upload-preview-more {
+      border: none;
+      padding: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .upload-preview-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #f1ebe3;
+      display: grid;
+      place-items: center;
+    }
+
+    .upload-preview-thumb img,
+    .upload-preview-thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .upload-preview-thumb.doc::before {
+      content: "DOC";
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: rgba(187,104,64,0.14);
+      color: var(--brand-deep);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .upload-preview-name {
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #5e5046;
+      word-break: break-all;
+    }
+
+    .upload-preview-more .upload-preview-thumb {
+      background: linear-gradient(135deg, rgba(187,104,64,0.16), rgba(143,64,33,0.18));
+      color: var(--brand-deep);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(243, 226, 211, 0.92);
+      color: var(--brand-deep);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .preview-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(16, 12, 10, 0.78);
+      backdrop-filter: blur(10px);
+    }
+
+    .preview-backdrop.open {
+      display: flex;
+    }
+
+    .preview-dialog {
+      width: min(420px, 100%);
+      max-height: min(86dvh, 760px);
+      overflow: auto;
+      padding: 18px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,252,247,0.98), rgba(245,237,228,0.98));
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+    }
+
+    .preview-media {
+      width: 100%;
+      margin-bottom: 16px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #e8ddd0;
+      aspect-ratio: 4 / 5;
+      display: grid;
+      place-items: center;
+    }
+
+    .preview-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .preview-nav-btn {
+      min-width: 72px;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 12px;
+      background: rgba(243, 226, 211, 0.92);
+      color: var(--brand-deep);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preview-nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .preview-count {
+      font-size: 13px;
+      color: #6b5a4f;
+      font-weight: 700;
+    }
+
+    .preview-nav-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 auto;
+    }
+
+    .preview-media img,
+    .preview-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #201915;
+    }
+
+    .panorama-viewer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #18110d;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .panorama-viewer.dragging {
+      cursor: grabbing;
+    }
+
+    .panorama-track {
+      position: absolute;
+      inset: 0;
+      will-change: transform;
+    }
+
+    .panorama-track img {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      object-fit: cover;
+      transform-origin: center center;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .preview-title {
+      margin: 0 0 10px;
+      font-size: 20px;
+      line-height: 1.4;
+      font-weight: 800;
+      color: #201916;
+    }
+
+    .edit-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .edit-item {
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(125, 97, 76, 0.12);
+    }
+
+    .edit-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .edit-item-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #2a211c;
+      word-break: break-all;
+    }
+
+    .danger-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: rgba(191, 74, 59, 0.12);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .action-card {
+      padding: 16px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.84), rgba(248,240,231,0.94));
+      border: 1px solid rgba(125, 97, 76, 0.12);
+      box-shadow: var(--shadow-card);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .action-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .mine-card {
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+      border-radius: 28px;
+      background:
+        linear-gradient(145deg, rgba(156,79,46,0.96), rgba(104,49,26,0.96)),
+        url("24b0d43ac0c0e49aa2cf74380f714751.jpg") center/cover no-repeat;
+      color: #fff7f0;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .mine-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(39,18,8,0.45));
+    }
+
+    .mine-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .mine-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.20);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .mine-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .mine-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .mine-metrics strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 18px;
+    }
+
+    .mine-metrics span {
+      font-size: 12px;
+      color: rgba(255,247,240,0.78);
+    }
+
+    .view {
+      display: none;
+      animation: fadeUp 280ms ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      width: min(390px, calc(100vw - 20px));
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px;
+      border-radius: 26px;
+      background: rgba(255, 251, 246, 0.88);
+      border: 1px solid rgba(125, 97, 76, 0.12);
+      box-shadow: 0 20px 40px rgba(71, 40, 19, 0.16);
+      backdrop-filter: blur(20px);
+      z-index: 30;
+    }
+
+    .nav-btn {
+      min-height: 58px;
+      border: none;
+      border-radius: 18px;
+      background: transparent;
+      color: #7b6d62;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      padding: 8px 6px;
+      transition: transform 180ms ease, background 180ms ease, color 180ms ease;
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-label {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active {
+      color: var(--brand-deep);
+      background: linear-gradient(180deg, rgba(243,226,211,0.94), rgba(255,250,244,0.98));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.78);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .overview,
+      .mine-metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .category-layout,
+      .button-row,
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .category-sidebar {
+        display: flex;
+        overflow-x: auto;
+        padding: 8px;
+      }
+
+      .category-nav-item {
+        min-width: 74px;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+        border-radius: 14px;
+      }
+
+      .category-nav-item.active {
+        border-bottom-color: #2ea7ff;
+      }
+
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <h1 class="page-title">石雕城内容运营台</h1>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-actions">
+          <button class="primary-chip" type="button" id="heroPublishBtn">立即发布内容</button>
+          <button class="ghost-chip" type="button" id="heroCategoryBtn">查看分类管理</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overview" aria-label="数据概览">
+      <article class="stat-card">
+        <p class="stat-label">内容总量</p>
+        <p class="stat-value" id="totalContentCount">0</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">专题分类</p>
+        <p class="stat-value" id="totalCategoryCount">0</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">当前焦点</p>
+        <p class="stat-value" id="activeCategoryName">浮雕</p>
+      </article>
+    </section>
+
+    <section id="homeView" class="view active" aria-label="首页视图">
+      <div class="section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">首页展示内容</h2>
+          </div>
+          <button class="link-button" type="button" id="resetFilterBtn">重置筛选</button>
+        </div>
+        <div class="panel">
+          <div class="filter-group" aria-label="内容类型筛选">
+            <button class="filter-chip active" type="button" data-type="all">全部</button>
+            <button class="filter-chip" type="button" data-type="photo">照片</button>
+            <button class="filter-chip" type="button" data-type="video">视频</button>
+            <button class="filter-chip" type="button" data-type="document">文档</button>
+          </div>
+          <div class="content-list" id="homeContentList"></div>
+          <div class="empty-state" id="homeEmptyState">暂无内容</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">运营动作</h2>
+          </div>
+        </div>
+        <div class="action-grid">
+          <article class="action-card">
+            <h3 class="action-title">新增内容专题</h3>
+          </article>
+          <article class="action-card">
+            <h3 class="action-title">发布多类型内容</h3>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="categoryView" class="view" aria-label="分类视图">
+      <div class="section">
+        <div class="category-shell">
+          <div class="category-topbar">
+            <label class="category-search" for="categorySearchInput">
+              <span>⌕</span>
+              <input id="categorySearchInput" type="search" placeholder="搜索商品名称" />
+            </label>
+            <div class="category-toolbar">
+              <button class="toolbar-btn" type="button" id="editCategoryContentBtn">编辑</button>
+              <button class="toolbar-btn" type="button" id="addCategoryBtn">新增</button>
+              <button class="toolbar-btn" type="button" id="deleteCategoryBtn">删除</button>
+            </div>
+          </div>
+          <div class="category-layout">
+            <div class="category-sidebar" id="categoryList"></div>
+            <div class="category-main">
+              <div class="category-group-title" id="currentCategoryName">浮雕</div>
+              <div class="category-grid" id="categoryGrid"></div>
+              <div class="category-list-view" id="categoryListView" style="display:none;">
+                <div class="category-list-head">
+                  <button class="category-back-btn" type="button" id="closeCategoryListViewBtn">返回</button>
+                  <span class="meta-pill" id="categoryListViewCount">0 条内容</span>
+                </div>
+                <div class="category-list-grid" id="categoryListContent"></div>
+                <div class="empty-state" id="categoryListEmptyState">暂无内容</div>
+              </div>
+              <div class="category-actions">
+                <span class="meta-pill" id="currentCategoryCount">0 条内容</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="publishView" class="view" aria-label="发布视图">
+      <div class="section">
+        <div class="publish-trigger">
+          <button class="solid-btn" type="button" id="openPublishModalBtn" style="width: 100%;">添加内容</button>
+        </div>
+        <div class="message-box" id="messageBox" aria-live="polite"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">分类内容</h2>
+          </div>
+        </div>
+        <div class="content-list" id="contentList"></div>
+        <div class="empty-state" id="emptyState">暂无内容</div>
+      </div>
+    </section>
+
+    <div class="modal-backdrop" id="publishModal" aria-hidden="true">
+      <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
+        <div class="modal-header">
+          <h2 class="modal-title" id="publishModalTitle">发布内容</h2>
+          <button class="modal-close" type="button" id="closePublishModalBtn">×</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-item">
+            <label for="currentCategoryField">选择分类</label>
+            <select id="currentCategoryField"></select>
+          </div>
+          <div class="form-item">
+            <label for="contentTitle">资料标题</label>
+            <input id="contentTitle" type="text" placeholder="例如：南派浮雕纹样专题" />
+            <div class="form-tip">批量上传时可留空，系统会自动使用文件名生成标题。</div>
+          </div>
+          <div class="form-item">
+            <label for="contentType">资料类型</label>
+            <select id="contentType">
+              <option value="photo">照片</option>
+              <option value="panorama">360全景</option>
+              <option value="video">视频</option>
+              <option value="document">文档</option>
+            </select>
+          </div>
+          <div class="form-item">
+            <label for="contentFile">上传文件</label>
+            <input id="contentFile" type="file" accept="image/*,video/*,.pdf,.doc,.docx" multiple />
+            <div class="form-tip">支持一次选择多个文件，统一添加到当前分类。</div>
+            <div class="upload-preview-list" id="uploadPreviewList"></div>
+          </div>
+          <div class="form-item">
+            <label for="contentDesc">内容简介</label>
+            <textarea id="contentDesc" placeholder="描述作品特点、背后故事、采集地点或推荐展示文案。"></textarea>
+          </div>
+        </div>
+        <div class="button-row">
+          <button class="secondary-btn" type="button" id="resetFormBtn">清空表单</button>
+          <button class="solid-btn" type="button" id="saveContentBtn">发布内容</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-backdrop" id="previewModal" aria-hidden="true">
+      <div class="preview-dialog" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+        <div class="modal-header">
+          <h2 class="modal-title" id="previewDialogTitle">内容预览</h2>
+          <button class="modal-close" type="button" id="closePreviewModalBtn">×</button>
+        </div>
+        <div class="preview-nav">
+          <button class="preview-nav-btn" type="button" id="previewPrevBtn">上一张</button>
+          <div class="preview-nav-center">
+            <div class="preview-count" id="previewCount">1 / 1</div>
+            <button class="preview-nav-btn" type="button" id="previewResetBtn">重置视角</button>
+          </div>
+          <button class="preview-nav-btn" type="button" id="previewNextBtn">下一张</button>
+        </div>
+        <div class="preview-media" id="previewMedia"></div>
+        <h3 class="preview-title" id="previewTitle"></h3>
+        <div class="meta-row" id="previewMeta"></div>
+        <p class="content-desc" id="previewDesc"></p>
+        <div class="content-footer" id="previewFooter"></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="editCategoryModal" aria-hidden="true">
+      <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="editCategoryModalTitle">
+        <div class="modal-header">
+          <h2 class="modal-title" id="editCategoryModalTitle">批量编辑内容</h2>
+          <button class="modal-close" type="button" id="closeEditCategoryModalBtn">×</button>
+        </div>
+        <div class="edit-list" id="editCategoryList"></div>
+        <div class="button-row" style="margin-top: 16px;">
+          <button class="secondary-btn" type="button" id="cancelEditCategoryBtn">取消</button>
+          <button class="solid-btn" type="button" id="saveEditCategoryBtn">保存修改</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="mineView" class="view" aria-label="我的视图">
+      <div class="section">
+        <div class="mine-card">
+          <div class="mine-content">
+            <div class="mine-row">
+              <div>
+                <h2 class="mine-name">石雕城内容小组</h2>
+              </div>
+              <div class="avatar" aria-hidden="true">石</div>
+            </div>
+            <div class="mine-metrics">
+              <div>
+                <strong id="mineDraftCount">0</strong>
+                <span>已发内容</span>
+              </div>
+              <div>
+                <strong id="mineTopicCount">0</strong>
+                <span>分类主题</span>
+              </div>
+              <div>
+                <strong>4.8</strong>
+                <span>演示完成度</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">原型优化说明</h2>
+          </div>
+        </div>
+        <div class="action-grid">
+          <article class="action-card">
+            <h3 class="action-title">统一质感与品牌色</h3>
+          </article>
+          <article class="action-card">
+            <h3 class="action-title">补齐完整页面流</h3>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="底部导航">
+    <button class="nav-btn active" type="button" data-tab="home">
+      <span class="nav-icon" aria-hidden="true">⌂</span>
+      <span class="nav-label">首页</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="category">
+      <span class="nav-icon" aria-hidden="true">◫</span>
+      <span class="nav-label">分类</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="publish">
+      <span class="nav-icon" aria-hidden="true">＋</span>
+      <span class="nav-label">发布</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="mine">
+      <span class="nav-icon" aria-hidden="true">◌</span>
+      <span class="nav-label">我的</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "stone-sculpture-admin-data-v1";
+
+    const defaultCategories = [
+      {
+        id: 1,
+        name: "浮雕",
+        summary: "适合沉淀壁面故事、传统纹样、建筑装饰等视觉资料。",
+        items: [
+          {
+            title: "龙纹浮雕工艺细节",
+            type: "photo",
+            fileName: "stone-relief-detail.jpg",
+            description: "聚焦刀法、层次与光影变化，适合作为首页首屏专题素材。",
+            createdAt: "2026/5/14 21:20",
+            previewUrl: "24b0d43ac0c0e49aa2cf74380f714751.jpg",
+            files: [
+              {
+                name: "stone-relief-detail.jpg",
+                type: "photo",
+                previewUrl: "24b0d43ac0c0e49aa2cf74380f714751.jpg"
+              }
+            ]
+          },
+          {
+            title: "石雕城浮雕导览短片",
+            type: "video",
+            fileName: "relief-tour.mp4",
+            description: "用于快速讲清主题分布与代表作品，适合活动或展厅导览。",
+            createdAt: "2026/5/14 21:48",
+            previewUrl: "",
+            files: []
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: "壁画",
+        summary: "适合展示题材故事、色彩修复与空间叙事类内容。",
+        items: [
+          {
+            title: "传统壁画纹样资料卡",
+            type: "document",
+            fileName: "murals-reference.pdf",
+            description: "整理常见题材、色彩搭配和典型案例，便于专题策划时调用。",
+            createdAt: "2026/5/14 20:32",
+            previewUrl: "",
+            files: []
+          }
+        ]
+      },
+      {
+        id: 3,
+        name: "雕塑",
+        summary: "适合用于人物像、园林陈设与大型主题装置的集中展示。",
+        items: []
+      }
+    ];
+
+    let categories = loadCategories();
+
+    const categoryNameSuggestions = ["浮雕", "壁画", "雕塑", "碑刻", "园林小品", "石刻纹样"];
+    const typeLabels = {
+      photo: "照片",
+      panorama: "360全景",
+      video: "视频",
+      document: "文档"
+    };
+
+    let activeCategoryId = categories[0]?.id || 1;
+    let homeFilterType = "all";
+    let currentTab = "home";
+    let categorySearchKeyword = "";
+
+    const homeView = document.getElementById("homeView");
+    const categoryView = document.getElementById("categoryView");
+    const publishView = document.getElementById("publishView");
+    const mineView = document.getElementById("mineView");
+    const views = { home: homeView, category: categoryView, publish: publishView, mine: mineView };
+
+    const categoryList = document.getElementById("categoryList");
+    const categoryGrid = document.getElementById("categoryGrid");
+    const categoryListView = document.getElementById("categoryListView");
+    const categoryListContent = document.getElementById("categoryListContent");
+    const categoryListViewCount = document.getElementById("categoryListViewCount");
+    const categoryListEmptyState = document.getElementById("categoryListEmptyState");
+    const closeCategoryListViewBtn = document.getElementById("closeCategoryListViewBtn");
+    const currentCategoryName = document.getElementById("currentCategoryName");
+    const currentCategoryCount = document.getElementById("currentCategoryCount");
+    const currentCategoryField = document.getElementById("currentCategoryField");
+    const contentList = document.getElementById("contentList");
+    const emptyState = document.getElementById("emptyState");
+    const messageBox = document.getElementById("messageBox");
+    const editCategoryContentBtn = document.getElementById("editCategoryContentBtn");
+    const addCategoryBtn = document.getElementById("addCategoryBtn");
+    const deleteCategoryBtn = document.getElementById("deleteCategoryBtn");
+    const saveContentBtn = document.getElementById("saveContentBtn");
+    const resetFormBtn = document.getElementById("resetFormBtn");
+    const openPublishModalBtn = document.getElementById("openPublishModalBtn");
+    const closePublishModalBtn = document.getElementById("closePublishModalBtn");
+    const publishModal = document.getElementById("publishModal");
+    const previewModal = document.getElementById("previewModal");
+    const closePreviewModalBtn = document.getElementById("closePreviewModalBtn");
+    const previewPrevBtn = document.getElementById("previewPrevBtn");
+    const previewNextBtn = document.getElementById("previewNextBtn");
+    const previewResetBtn = document.getElementById("previewResetBtn");
+    const previewCount = document.getElementById("previewCount");
+    const previewMedia = document.getElementById("previewMedia");
+    const previewTitle = document.getElementById("previewTitle");
+    const previewMeta = document.getElementById("previewMeta");
+    const previewDesc = document.getElementById("previewDesc");
+    const previewFooter = document.getElementById("previewFooter");
+    const editCategoryModal = document.getElementById("editCategoryModal");
+    const editCategoryList = document.getElementById("editCategoryList");
+    const closeEditCategoryModalBtn = document.getElementById("closeEditCategoryModalBtn");
+    const cancelEditCategoryBtn = document.getElementById("cancelEditCategoryBtn");
+    const saveEditCategoryBtn = document.getElementById("saveEditCategoryBtn");
+    const categorySearchInput = document.getElementById("categorySearchInput");
+    const resetFilterBtn = document.getElementById("resetFilterBtn");
+    const contentTitle = document.getElementById("contentTitle");
+    const contentType = document.getElementById("contentType");
+    const contentFile = document.getElementById("contentFile");
+    const contentDesc = document.getElementById("contentDesc");
+    const uploadPreviewList = document.getElementById("uploadPreviewList");
+    const homeContentList = document.getElementById("homeContentList");
+    const homeEmptyState = document.getElementById("homeEmptyState");
+    const totalContentCount = document.getElementById("totalContentCount");
+    const totalCategoryCount = document.getElementById("totalCategoryCount");
+    const activeCategoryName = document.getElementById("activeCategoryName");
+    const mineDraftCount = document.getElementById("mineDraftCount");
+    const mineTopicCount = document.getElementById("mineTopicCount");
+    const heroPublishBtn = document.getElementById("heroPublishBtn");
+    const heroCategoryBtn = document.getElementById("heroCategoryBtn");
+    const navButtons = Array.from(document.querySelectorAll(".nav-btn"));
+    const filterButtons = Array.from(document.querySelectorAll(".filter-chip"));
+    let pendingUploadPreviewItems = [];
+    let pendingCategoryEdits = [];
+    let isCategoryListViewOpen = false;
+    let currentPreviewItem = null;
+    let currentPreviewCategoryName = "";
+    let currentPreviewIndex = 0;
+    let panoramaState = {
+      x: 0,
+      y: 0,
+      scale: 1,
+      active: false,
+      startX: 0,
+      startY: 0,
+      initialX: 0,
+      initialY: 0,
+      velocityX: 0,
+      velocityY: 0,
+      lastX: 0,
+      lastY: 0,
+      animationFrame: 0,
+      boundsX: 0,
+      boundsY: 0,
+      pinchDistance: 0,
+      pinchScale: 1
+    };
+
+    function loadCategories() {
+      try {
+        const storedValue = window.localStorage.getItem(STORAGE_KEY);
+        if (!storedValue) {
+          return structuredClone(defaultCategories);
+        }
+        const parsed = JSON.parse(storedValue);
+        return Array.isArray(parsed) && parsed.length ? parsed : structuredClone(defaultCategories);
+      } catch (error) {
+        return structuredClone(defaultCategories);
+      }
+    }
+
+    function persistCategories() {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(categories));
+    }
+
+    function normalizeItem(item) {
+      const files = Array.isArray(item.files) && item.files.length
+        ? item.files
+        : item.previewUrl
+          ? [{ name: item.fileName || "未命名文件", type: item.type, previewUrl: item.previewUrl }]
+          : [];
+
+      return {
+        ...item,
+        files,
+        previewUrl: item.previewUrl || files[0]?.previewUrl || "",
+        fileName: item.fileName || files[0]?.name || "未上传文件"
+      };
+    }
+
+    function getActiveCategory() {
+      return categories.find((cat) => cat.id === activeCategoryId) || categories[0];
+    }
+
+    function getAllItems() {
+      return categories.flatMap((cat) =>
+        cat.items.map((item) => ({
+          ...item,
+          category: cat.name
+        }))
+      );
+    }
+
+    function getFilteredCategories() {
+      const keyword = categorySearchKeyword.trim().toLowerCase();
+      if (!keyword) {
+        return categories;
+      }
+
+      return categories.filter((cat) => {
+        const inCategory = cat.name.toLowerCase().includes(keyword);
+        const inItems = cat.items.some((item) =>
+          (item.title || "").toLowerCase().includes(keyword) ||
+          (item.description || "").toLowerCase().includes(keyword) ||
+          (item.fileName || "").toLowerCase().includes(keyword)
+        );
+        return inCategory || inItems;
+      });
+    }
+
+    function updateOverview() {
+      const totalItems = getAllItems().length;
+      const activeCategory = getActiveCategory();
+      totalContentCount.textContent = String(totalItems);
+      totalCategoryCount.textContent = String(categories.length);
+      activeCategoryName.textContent = activeCategory.name;
+      mineDraftCount.textContent = String(totalItems);
+      mineTopicCount.textContent = String(categories.length);
+    }
+
+    function createContentCard(item, includeCategory) {
+      const normalizedItem = normalizeItem(item);
+      const card = document.createElement("article");
+      card.className = "content-card";
+
+      const metaItems = [
+        includeCategory ? `<span class="meta-pill">分类 · ${normalizedItem.category}</span>` : "",
+        `<span class="meta-pill">类型 · ${typeLabels[normalizedItem.type]}</span>`,
+        `<span class="meta-pill">文件 · ${normalizedItem.files.length || 1} 个</span>`
+      ].filter(Boolean).join("");
+
+      const mediaMarkup = createMediaMarkup(normalizedItem);
+      card.innerHTML = `
+        ${mediaMarkup}
+        <h3>${normalizedItem.title || "未命名内容"}</h3>
+        <div class="meta-row">${metaItems}</div>
+        <p class="content-desc">${normalizedItem.description || "暂无内容简介，可继续补充展示文案。"}</p>
+        <div class="content-footer">添加时间 · ${normalizedItem.createdAt}</div>
+      `;
+
+      const mediaNode = card.querySelector(".content-media");
+      if (mediaNode && normalizedItem.files.length) {
+        mediaNode.style.cursor = "pointer";
+        card.querySelectorAll("[data-file-index]").forEach((button) => {
+          button.addEventListener("click", () => {
+            openPreviewModal(normalizedItem, includeCategory ? normalizedItem.category : getActiveCategory().name, Number(button.dataset.fileIndex));
+          });
+        });
+      }
+
+      return card;
+    }
+
+    function createMediaMarkup(item) {
+      const files = item.files || [];
+      if ((item.type === "photo" || item.type === "panorama" || item.type === "video") && files.length) {
+        const visibleFiles = files.slice(0, 3);
+        const gallery = visibleFiles.map((file, index) => {
+          if (index === 2 && files.length > 3) {
+            return `<button type="button" class="content-media-more" data-file-index="${index}">+${files.length - 2}</button>`;
+          }
+
+          return `
+            <button type="button" data-file-index="${index}">
+              ${file.type === "video"
+                ? `<video src="${file.previewUrl}" muted preload="metadata"></video>`
+                : `<img src="${file.previewUrl}" alt="${item.title || "内容图片"}" />`}
+            </button>
+          `;
+        }).join("");
+
+        return `<div class="content-media"><div class="content-media-gallery">${gallery}</div></div>`;
+      }
+
+      return `
+        <div class="content-media">
+          <div class="content-media-doc">
+            <span>${item.fileName || "未上传文件"}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCategories() {
+      const filteredCategories = getFilteredCategories();
+      categoryList.innerHTML = "";
+      if (!filteredCategories.length) {
+        categoryList.innerHTML = `<div style="padding:18px 10px; text-align:center; color:#999; font-size:12px;">无结果</div>`;
+        return;
+      }
+
+      if (!filteredCategories.some((cat) => cat.id === activeCategoryId)) {
+        activeCategoryId = filteredCategories[0].id;
+      }
+
+      filteredCategories.forEach((cat) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "category-nav-item" + (cat.id === activeCategoryId ? " active" : "");
+        item.textContent = cat.name;
+        item.addEventListener("click", () => {
+          activeCategoryId = cat.id;
+          render();
+        });
+        categoryList.appendChild(item);
+      });
+    }
+
+    function renderCategorySummary() {
+      const category = getActiveCategory();
+      const keyword = categorySearchKeyword.trim().toLowerCase();
+      const visibleItems = keyword
+        ? category.items.filter((item) =>
+            category.name.toLowerCase().includes(keyword) ||
+            (item.title || "").toLowerCase().includes(keyword) ||
+            (item.description || "").toLowerCase().includes(keyword) ||
+            (item.fileName || "").toLowerCase().includes(keyword)
+          )
+        : category.items;
+
+      currentCategoryName.textContent = category.name;
+      currentCategoryCount.textContent = `${visibleItems.length} 条内容`;
+      categoryGrid.style.display = isCategoryListViewOpen ? "none" : "grid";
+      categoryListView.style.display = isCategoryListViewOpen ? "block" : "none";
+      categoryGrid.innerHTML = "";
+
+      const entries = ["全部商品"];
+      if (visibleItems.length) {
+        visibleItems.slice(0, 5).forEach((item) => entries.push(item.title));
+      } else {
+        entries.push(keyword ? "无匹配内容" : category.name);
+      }
+
+      entries.forEach((name) => {
+        const previewItem = visibleItems.find((item) => item.title === name);
+        const normalizedPreviewItem = previewItem ? normalizeItem(previewItem) : null;
+        const firstPreviewFile = normalizedPreviewItem?.files?.[0];
+        const hasPreview = Boolean(firstPreviewFile && (firstPreviewFile.type === "photo" || firstPreviewFile.type === "video"));
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "category-card";
+        card.innerHTML = `
+          <div class="category-card-thumb${hasPreview ? " has-preview" : ""}">
+            ${hasPreview
+              ? firstPreviewFile.type === "photo"
+                ? `<img src="${firstPreviewFile.previewUrl}" alt="${normalizedPreviewItem.title}" />`
+                : `<video src="${firstPreviewFile.previewUrl}" muted preload="metadata"></video>`
+              : ""}
+          </div>
+          <div class="category-card-name">${name}</div>
+        `;
+        if (previewItem && hasPreview) {
+          card.addEventListener("click", () => {
+            openPreviewModal(normalizedPreviewItem, category.name);
+          });
+        } else if (name === "全部商品") {
+          card.addEventListener("click", () => {
+            openCategoryListView();
+          });
+        }
+        categoryGrid.appendChild(card);
+      });
+
+      if (isCategoryListViewOpen) {
+        renderCategoryListView(visibleItems, category.name);
+      }
+    }
+
+    function renderCategoryListView(items, categoryName) {
+      categoryListContent.innerHTML = "";
+      categoryListViewCount.textContent = `${items.length} 条内容`;
+      if (!items.length) {
+        categoryListEmptyState.style.display = "block";
+        return;
+      }
+
+      categoryListEmptyState.style.display = "none";
+      items.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "category-list-card";
+        card.innerHTML = `
+          ${createMediaMarkup(item)}
+          <div class="category-list-card-body">
+            <p class="category-list-card-title">${item.title || "未命名内容"}</p>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          openPreviewModal(item, categoryName);
+        });
+        categoryListContent.appendChild(card);
+      });
+    }
+
+    function openCategoryListView() {
+      isCategoryListViewOpen = true;
+      renderCategorySummary();
+    }
+
+    function closeCategoryListView() {
+      isCategoryListViewOpen = false;
+      renderCategorySummary();
+    }
+
+    function renderContent() {
+      const category = getActiveCategory();
+      contentList.innerHTML = "";
+      if (!category.items.length) {
+        emptyState.style.display = "block";
+        return;
+      }
+      emptyState.style.display = "block";
+      emptyState.style.display = "none";
+      category.items.forEach((item) => {
+        contentList.appendChild(createContentCard(item, false));
+      });
+    }
+
+    function renderHome() {
+      const allItems = getAllItems();
+      const filtered = homeFilterType === "all"
+        ? allItems
+        : allItems.filter((item) => item.type === homeFilterType);
+
+      homeContentList.innerHTML = "";
+      if (!filtered.length) {
+        homeEmptyState.style.display = "block";
+        return;
+      }
+
+      homeEmptyState.style.display = "none";
+      filtered.forEach((item) => {
+        homeContentList.appendChild(createContentCard(item, true));
+      });
+    }
+
+    function setMessage(text, type) {
+      messageBox.textContent = text;
+      messageBox.className = "message-box";
+      if (type) {
+        messageBox.classList.add(type);
+      }
+    }
+
+    function clearForm() {
+      currentCategoryField.value = String(activeCategoryId);
+      contentTitle.value = "";
+      contentType.value = "photo";
+      contentFile.value = "";
+      contentDesc.value = "";
+      pendingUploadPreviewItems = [];
+      renderUploadPreviewList();
+    }
+
+    async function readFiles(files) {
+      const tasks = Array.from(files).map(async (file) => ({
+        file,
+        previewUrl: await readFileAsDataUrl(file)
+      }));
+      return Promise.all(tasks);
+    }
+
+    function renderUploadPreviewList() {
+      uploadPreviewList.innerHTML = "";
+      if (!pendingUploadPreviewItems.length) {
+        return;
+      }
+
+      pendingUploadPreviewItems.slice(0, 3).forEach((item) => {
+        const preview = document.createElement("button");
+        preview.type = "button";
+        preview.className = "upload-preview-card";
+        preview.innerHTML = `
+          <div class="upload-preview-thumb${item.type === "document" ? " doc" : ""}">
+            ${item.type === "photo" || item.type === "panorama"
+              ? `<img src="${item.previewUrl}" alt="${item.title}" />`
+              : item.type === "video"
+                ? `<video src="${item.previewUrl}" muted preload="metadata"></video>`
+                : ""}
+          </div>
+          <div class="upload-preview-name">${item.fileName}</div>
+        `;
+        preview.addEventListener("click", () => {
+          openPreviewModal(item, categories.find((cat) => cat.id === Number(currentCategoryField.value))?.name || "");
+        });
+        uploadPreviewList.appendChild(preview);
+      });
+
+      if (pendingUploadPreviewItems.length > 3) {
+        const moreButton = document.createElement("button");
+        moreButton.type = "button";
+        moreButton.className = "upload-preview-more";
+        moreButton.innerHTML = `
+          <div class="upload-preview-thumb">+${pendingUploadPreviewItems.length - 3}</div>
+          <div class="upload-preview-name">查看全部</div>
+        `;
+        moreButton.addEventListener("click", () => {
+          openPreviewModal(pendingUploadPreviewItems[3], categories.find((cat) => cat.id === Number(currentCategoryField.value))?.name || "");
+        });
+        uploadPreviewList.appendChild(moreButton);
+      }
+    }
+
+    function renderCategoryOptions() {
+      currentCategoryField.innerHTML = "";
+      categories.forEach((cat) => {
+        const option = document.createElement("option");
+        option.value = String(cat.id);
+        option.textContent = cat.name;
+        currentCategoryField.appendChild(option);
+      });
+      currentCategoryField.value = String(activeCategoryId);
+    }
+
+    function openPublishModal(defaultCategoryId = activeCategoryId) {
+      renderCategoryOptions();
+      currentCategoryField.value = String(defaultCategoryId);
+      publishModal.classList.add("open");
+      publishModal.setAttribute("aria-hidden", "false");
+      contentTitle.focus();
+    }
+
+    function closePublishModal() {
+      publishModal.classList.remove("open");
+      publishModal.setAttribute("aria-hidden", "true");
+    }
+
+    function updatePreviewModal() {
+      if (!currentPreviewItem) {
+        return;
+      }
+
+      const normalizedItem = normalizeItem(currentPreviewItem);
+      const previewFile = normalizedItem.files[currentPreviewIndex] || normalizedItem.files[0];
+      previewMedia.innerHTML = "";
+      if (previewFile?.type === "panorama" && previewFile.previewUrl) {
+        previewMedia.innerHTML = `
+          <div class="panorama-viewer" id="panoramaViewer">
+            <div class="panorama-track" id="panoramaTrack">
+              <img src="${previewFile.previewUrl}" alt="${normalizedItem.title || "全景预览"}" draggable="false" />
+            </div>
+          </div>
+        `;
+        attachPanoramaInteraction();
+      } else if (previewFile?.type === "photo" && previewFile.previewUrl) {
+        previewMedia.innerHTML = `<img src="${previewFile.previewUrl}" alt="${normalizedItem.title || "预览图片"}" />`;
+      } else if (previewFile?.type === "video" && previewFile.previewUrl) {
+        previewMedia.innerHTML = `<video src="${previewFile.previewUrl}" controls autoplay preload="metadata"></video>`;
+      } else {
+        previewMedia.innerHTML = `<div class="content-media-doc"><span>${normalizedItem.fileName || "未上传文件"}</span></div>`;
+      }
+
+      previewTitle.textContent = normalizedItem.title || "未命名内容";
+      previewMeta.innerHTML = `
+        <span class="meta-pill">分类 · ${currentPreviewCategoryName}</span>
+        <span class="meta-pill">类型 · ${typeLabels[normalizedItem.type]}</span>
+        <span class="meta-pill">文件 · ${normalizedItem.files.length || 1} 个</span>
+      `;
+      previewDesc.textContent = normalizedItem.description || "暂无内容简介。";
+      previewFooter.textContent = `添加时间 · ${normalizedItem.createdAt}`;
+      previewCount.textContent = `${Math.min(currentPreviewIndex + 1, Math.max(normalizedItem.files.length, 1))} / ${Math.max(normalizedItem.files.length, 1)}`;
+      previewPrevBtn.disabled = currentPreviewIndex <= 0;
+      previewNextBtn.disabled = currentPreviewIndex >= normalizedItem.files.length - 1;
+    }
+
+    function updatePanoramaBounds() {
+      const viewer = document.getElementById("panoramaViewer");
+      const image = document.querySelector("#panoramaTrack img");
+      if (!viewer || !image) {
+        return;
+      }
+
+      const viewerRect = viewer.getBoundingClientRect();
+      const imageRatio = (image.naturalWidth || 1) / (image.naturalHeight || 1);
+      const viewerRatio = viewerRect.width / viewerRect.height;
+      let renderedWidth = viewerRect.width;
+      let renderedHeight = viewerRect.height;
+
+      if (imageRatio > viewerRatio) {
+        renderedHeight = viewerRect.height * panoramaState.scale;
+        renderedWidth = renderedHeight * imageRatio;
+      } else {
+        renderedWidth = viewerRect.width * panoramaState.scale;
+        renderedHeight = renderedWidth / imageRatio;
+      }
+
+      panoramaState.boundsX = Math.max(0, (renderedWidth - viewerRect.width) / 2);
+      panoramaState.boundsY = Math.max(0, (renderedHeight - viewerRect.height) / 2);
+    }
+
+    function clampPanoramaPosition() {
+      panoramaState.x = Math.max(-panoramaState.boundsX, Math.min(panoramaState.boundsX, panoramaState.x));
+      panoramaState.y = Math.max(-panoramaState.boundsY, Math.min(panoramaState.boundsY, panoramaState.y));
+    }
+
+    function applyPanoramaTransform() {
+      const track = document.getElementById("panoramaTrack");
+      if (!track) {
+        return;
+      }
+      track.style.transform = `translate(${panoramaState.x}px, ${panoramaState.y}px) scale(${panoramaState.scale})`;
+    }
+
+    function startPanoramaMomentum() {
+      cancelAnimationFrame(panoramaState.animationFrame);
+      const step = () => {
+        panoramaState.velocityX *= 0.92;
+        panoramaState.velocityY *= 0.92;
+        panoramaState.x += panoramaState.velocityX;
+        panoramaState.y += panoramaState.velocityY;
+        clampPanoramaPosition();
+        applyPanoramaTransform();
+
+        if (Math.abs(panoramaState.velocityX) > 0.2 || Math.abs(panoramaState.velocityY) > 0.2) {
+          panoramaState.animationFrame = requestAnimationFrame(step);
+        }
+      };
+      panoramaState.animationFrame = requestAnimationFrame(step);
+    }
+
+    function resetPanoramaView() {
+      panoramaState.x = 0;
+      panoramaState.y = 0;
+      panoramaState.scale = 1;
+      updatePanoramaBounds();
+      clampPanoramaPosition();
+      applyPanoramaTransform();
+    }
+
+    function attachPanoramaInteraction() {
+      panoramaState = {
+        x: 0,
+        y: 0,
+        scale: 1,
+        active: false,
+        startX: 0,
+        startY: 0,
+        initialX: 0,
+        initialY: 0,
+        velocityX: 0,
+        velocityY: 0,
+        lastX: 0,
+        lastY: 0,
+        animationFrame: 0,
+        boundsX: 0,
+        boundsY: 0,
+        pinchDistance: 0,
+        pinchScale: 1
+      };
+
+      const viewer = document.getElementById("panoramaViewer");
+      const image = document.querySelector("#panoramaTrack img");
+      if (!viewer || !image) {
+        return;
+      }
+
+      const init = () => {
+        updatePanoramaBounds();
+        clampPanoramaPosition();
+        applyPanoramaTransform();
+      };
+
+      if (image.complete) {
+        init();
+      } else {
+        image.addEventListener("load", init, { once: true });
+      }
+
+      const onPointerMove = (event) => {
+        if (!panoramaState.active) {
+          return;
+        }
+        const deltaX = event.clientX - panoramaState.startX;
+        const deltaY = event.clientY - panoramaState.startY;
+        panoramaState.x = panoramaState.initialX + deltaX * 0.7;
+        panoramaState.y = panoramaState.initialY + deltaY * 0.45;
+        panoramaState.velocityX = event.clientX - panoramaState.lastX;
+        panoramaState.velocityY = event.clientY - panoramaState.lastY;
+        panoramaState.lastX = event.clientX;
+        panoramaState.lastY = event.clientY;
+        clampPanoramaPosition();
+        applyPanoramaTransform();
+      };
+
+      const stopDragging = () => {
+        panoramaState.active = false;
+        viewer.classList.remove("dragging");
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", stopDragging);
+        startPanoramaMomentum();
+      };
+
+      viewer.addEventListener("pointerdown", (event) => {
+        cancelAnimationFrame(panoramaState.animationFrame);
+        panoramaState.active = true;
+        panoramaState.startX = event.clientX;
+        panoramaState.startY = event.clientY;
+        panoramaState.initialX = panoramaState.x;
+        panoramaState.initialY = panoramaState.y;
+        panoramaState.lastX = event.clientX;
+        panoramaState.lastY = event.clientY;
+        panoramaState.velocityX = 0;
+        panoramaState.velocityY = 0;
+        viewer.classList.add("dragging");
+        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointerup", stopDragging);
+      });
+
+      viewer.addEventListener("wheel", (event) => {
+        event.preventDefault();
+        panoramaState.scale += event.deltaY < 0 ? 0.08 : -0.08;
+        panoramaState.scale = Math.max(1, Math.min(2.4, panoramaState.scale));
+        updatePanoramaBounds();
+        clampPanoramaPosition();
+        applyPanoramaTransform();
+      }, { passive: false });
+
+      viewer.addEventListener("touchstart", (event) => {
+        if (event.touches.length === 2) {
+          const [a, b] = event.touches;
+          panoramaState.pinchDistance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+          panoramaState.pinchScale = panoramaState.scale;
+        }
+      }, { passive: true });
+
+      viewer.addEventListener("touchmove", (event) => {
+        if (event.touches.length === 2) {
+          const [a, b] = event.touches;
+          const currentDistance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+          if (panoramaState.pinchDistance) {
+            panoramaState.scale = Math.max(1, Math.min(2.4, panoramaState.pinchScale * (currentDistance / panoramaState.pinchDistance)));
+            updatePanoramaBounds();
+            clampPanoramaPosition();
+            applyPanoramaTransform();
+          }
+        }
+      }, { passive: true });
+    }
+
+    function openPreviewModal(item, categoryName, startIndex = 0) {
+      currentPreviewItem = normalizeItem(item);
+      currentPreviewCategoryName = categoryName;
+      currentPreviewIndex = startIndex;
+      updatePreviewModal();
+      previewModal.classList.add("open");
+      previewModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closePreviewModal() {
+      previewModal.classList.remove("open");
+      previewModal.setAttribute("aria-hidden", "true");
+      previewMedia.innerHTML = "";
+      currentPreviewItem = null;
+      currentPreviewCategoryName = "";
+      currentPreviewIndex = 0;
+    }
+
+    function renderEditCategoryList() {
+      const category = getActiveCategory();
+      editCategoryList.innerHTML = "";
+
+      if (!pendingCategoryEdits.length) {
+        editCategoryList.innerHTML = `<div class="empty-state" style="display:block;">暂无内容</div>`;
+        return;
+      }
+
+      pendingCategoryEdits.forEach((item, index) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "edit-item";
+        wrapper.innerHTML = `
+          <div class="edit-item-top">
+            <div class="edit-item-name">${item.fileName || item.title || `内容 ${index + 1}`}</div>
+            <button class="danger-btn" type="button" data-remove-index="${index}">删除</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-item">
+              <label>标题</label>
+              <input type="text" value="${item.title || ""}" data-field="title" data-index="${index}" />
+            </div>
+            <div class="form-item">
+              <label>简介</label>
+              <textarea data-field="description" data-index="${index}">${item.description || ""}</textarea>
+            </div>
+          </div>
+        `;
+        editCategoryList.appendChild(wrapper);
+      });
+
+      editCategoryList.querySelectorAll("[data-field]").forEach((field) => {
+        field.addEventListener("input", () => {
+          const index = Number(field.dataset.index);
+          const key = field.dataset.field;
+          pendingCategoryEdits[index][key] = field.value.trim();
+        });
+      });
+
+      editCategoryList.querySelectorAll("[data-remove-index]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const index = Number(button.dataset.removeIndex);
+          pendingCategoryEdits.splice(index, 1);
+          renderEditCategoryList();
+        });
+      });
+    }
+
+    function openEditCategoryModal() {
+      const category = getActiveCategory();
+      pendingCategoryEdits = category.items.map((item) => ({ ...item }));
+      renderEditCategoryList();
+      editCategoryModal.classList.add("open");
+      editCategoryModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeEditCategoryModal() {
+      editCategoryModal.classList.remove("open");
+      editCategoryModal.setAttribute("aria-hidden", "true");
+    }
+
+    contentFile.addEventListener("change", async () => {
+      const files = Array.from(contentFile.files);
+      if (!files.length) {
+        pendingUploadPreviewItems = [];
+        renderUploadPreviewList();
+        return;
+      }
+
+      const selectedType = contentType.value;
+      pendingUploadPreviewItems = files.map((file) => ({
+        title: file.name.replace(/\.[^/.]+$/, ""),
+        type: selectedType,
+        fileName: file.name,
+        description: contentDesc.value.trim(),
+        createdAt: "",
+        previewUrl: ""
+      }));
+
+      renderUploadPreviewList();
+
+      try {
+        const preparedFiles = await readFiles(files);
+        pendingUploadPreviewItems = preparedFiles.map(({ file, previewUrl }) => ({
+          title: file.name.replace(/\.[^/.]+$/, ""),
+          type: selectedType,
+          fileName: file.name,
+          description: contentDesc.value.trim(),
+          createdAt: "",
+          previewUrl
+        }));
+        renderUploadPreviewList();
+      } catch (error) {
+        setMessage("文件预览加载失败。", "error");
+      }
+    });
+
+    contentType.addEventListener("change", () => {
+      pendingUploadPreviewItems = pendingUploadPreviewItems.map((item) => ({
+        ...item,
+        type: contentType.value
+      }));
+      renderUploadPreviewList();
+    });
+
+    contentDesc.addEventListener("input", () => {
+      pendingUploadPreviewItems = pendingUploadPreviewItems.map((item) => ({
+        ...item,
+        description: contentDesc.value.trim()
+      }));
+    });
+
+    function switchTab(tab) {
+      currentTab = tab;
+      Object.entries(views).forEach(([key, view]) => {
+        view.classList.toggle("active", key === tab);
+      });
+      navButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.tab === tab);
+      });
+    }
+
+    function render() {
+      renderCategories();
+      renderCategoryOptions();
+      renderCategorySummary();
+      renderContent();
+      renderHome();
+      updateOverview();
+      if (!messageBox.textContent) {
+        setMessage("", "");
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          resolve("");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+        reader.onerror = () => reject(new Error("读取文件失败"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    addCategoryBtn.addEventListener("click", () => {
+      const defaultName = categoryNameSuggestions.find((name) => !categories.some((cat) => cat.name === name)) || "新分类";
+      const name = window.prompt("请输入新分类名称", defaultName);
+      if (!name) {
+        return;
+      }
+
+      const normalizedName = name.trim();
+      if (!normalizedName) {
+        setMessage("分类名称不能为空。", "error");
+        return;
+      }
+
+      const exists = categories.some((cat) => cat.name === normalizedName);
+      if (exists) {
+        setMessage("该分类已存在，请换一个名称。", "error");
+        return;
+      }
+
+      const newId = categories.length ? Math.max(...categories.map((cat) => cat.id)) + 1 : 1;
+      categories.push({
+        id: newId,
+        name: normalizedName,
+        summary: "新分类已创建，建议补充主题描述并尽快录入相关内容。",
+        items: []
+      });
+      activeCategoryId = newId;
+      persistCategories();
+      render();
+      switchTab("category");
+      setMessage("分类添加成功。", "success");
+    });
+
+    deleteCategoryBtn.addEventListener("click", () => {
+      if (categories.length === 1) {
+        setMessage("至少保留一个分类，当前无法删除。", "error");
+        return;
+      }
+
+      const category = getActiveCategory();
+      if (category.items.length) {
+        setMessage("当前分类下还有内容，请先清空或迁移后再删除。", "error");
+        return;
+      }
+
+      const confirmed = window.confirm(`确认删除分类“${category.name}”吗？`);
+      if (!confirmed) {
+        return;
+      }
+
+      const targetIndex = categories.findIndex((cat) => cat.id === activeCategoryId);
+      categories.splice(targetIndex, 1);
+      activeCategoryId = categories[0].id;
+      persistCategories();
+      render();
+      setMessage("分类已删除。", "success");
+    });
+
+    saveContentBtn.addEventListener("click", async () => {
+      const title = contentTitle.value.trim();
+      const description = contentDesc.value.trim();
+      const selectedType = contentType.value;
+      const files = Array.from(contentFile.files);
+      const selectedCategoryId = Number(currentCategoryField.value);
+      const targetCategory = categories.find((cat) => cat.id === selectedCategoryId);
+
+      if (!title && !files.length) {
+        setMessage("请先填写资料标题。", "error");
+        return;
+      }
+
+      if (selectedType !== "document" && !files.length) {
+        setMessage("照片、360全景或视频类型需要上传对应文件。", "error");
+        return;
+      }
+
+      saveContentBtn.disabled = true;
+      saveContentBtn.textContent = "发布中...";
+
+      let preparedFiles = [];
+      try {
+        preparedFiles = await readFiles(files);
+      } catch (error) {
+        setMessage("文件读取失败，请重试。", "error");
+        saveContentBtn.disabled = false;
+        saveContentBtn.textContent = "发布内容";
+        return;
+      }
+
+      const createdAt = new Date().toLocaleString("zh-CN", { hour12: false });
+      const uploadedFiles = preparedFiles.map(({ file, previewUrl }) => ({
+        name: file.name,
+        type: selectedType,
+        previewUrl
+      }));
+
+      const batchItem = {
+        title: title || (preparedFiles[0]?.file.name.replace(/\.[^/.]+$/, "") || "未命名内容"),
+        type: selectedType,
+        fileName: preparedFiles[0]?.file.name || "未上传文件",
+        description,
+        createdAt,
+        previewUrl: uploadedFiles[0]?.previewUrl || "",
+        files: uploadedFiles
+      };
+
+      if (!preparedFiles.length) {
+        batchItem.files = [];
+      }
+
+      targetCategory.items.unshift(batchItem);
+
+      activeCategoryId = targetCategory.id;
+      persistCategories();
+      clearForm();
+      render();
+      closePublishModal();
+      switchTab("publish");
+      setMessage(`已添加 1 条内容，包含 ${Math.max(batchItem.files.length, 1)} 个文件。`, "success");
+      saveContentBtn.disabled = false;
+      saveContentBtn.textContent = "发布内容";
+    });
+
+    resetFormBtn.addEventListener("click", () => {
+      clearForm();
+      setMessage("表单已清空。", "success");
+    });
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        homeFilterType = button.dataset.type;
+        filterButtons.forEach((chip) => {
+          chip.classList.toggle("active", chip === button);
+        });
+        renderHome();
+      });
+    });
+
+    resetFilterBtn.addEventListener("click", () => {
+      homeFilterType = "all";
+      filterButtons.forEach((chip) => {
+        chip.classList.toggle("active", chip.dataset.type === "all");
+      });
+      renderHome();
+    });
+
+    navButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        switchTab(button.dataset.tab);
+      });
+    });
+
+    heroPublishBtn.addEventListener("click", () => {
+      switchTab("publish");
+      openPublishModal();
+    });
+
+    heroCategoryBtn.addEventListener("click", () => {
+      switchTab("category");
+    });
+
+    openPublishModalBtn.addEventListener("click", () => {
+      openPublishModal();
+    });
+
+    closePublishModalBtn.addEventListener("click", () => {
+      closePublishModal();
+    });
+
+    publishModal.addEventListener("click", (event) => {
+      if (event.target === publishModal) {
+        closePublishModal();
+      }
+    });
+
+    closePreviewModalBtn.addEventListener("click", () => {
+      closePreviewModal();
+    });
+
+    previewPrevBtn.addEventListener("click", () => {
+      if (!currentPreviewItem || currentPreviewIndex <= 0) {
+        return;
+      }
+      currentPreviewIndex -= 1;
+      updatePreviewModal();
+    });
+
+    previewNextBtn.addEventListener("click", () => {
+      if (!currentPreviewItem) {
+        return;
+      }
+      const total = normalizeItem(currentPreviewItem).files.length;
+      if (currentPreviewIndex >= total - 1) {
+        return;
+      }
+      currentPreviewIndex += 1;
+      updatePreviewModal();
+    });
+
+    previewResetBtn.addEventListener("click", () => {
+      resetPanoramaView();
+    });
+
+    previewModal.addEventListener("click", (event) => {
+      if (event.target === previewModal) {
+        closePreviewModal();
+      }
+    });
+
+    editCategoryContentBtn.addEventListener("click", () => {
+      openEditCategoryModal();
+    });
+
+    closeEditCategoryModalBtn.addEventListener("click", () => {
+      closeEditCategoryModal();
+    });
+
+    cancelEditCategoryBtn.addEventListener("click", () => {
+      closeEditCategoryModal();
+    });
+
+    saveEditCategoryBtn.addEventListener("click", () => {
+      const category = getActiveCategory();
+      category.items = pendingCategoryEdits.map((item) => ({
+        ...item,
+        title: item.title || item.fileName || "未命名内容"
+      }));
+      persistCategories();
+      render();
+      closeEditCategoryModal();
+      setMessage("分类内容已更新。", "success");
+    });
+
+    editCategoryModal.addEventListener("click", (event) => {
+      if (event.target === editCategoryModal) {
+        closeEditCategoryModal();
+      }
+    });
+
+    closeCategoryListViewBtn.addEventListener("click", () => {
+      closeCategoryListView();
+    });
+
+    categorySearchInput.addEventListener("input", () => {
+      categorySearchKeyword = categorySearchInput.value;
+      renderCategories();
+      renderCategorySummary();
+    });
+
+    switchTab(currentTab);
+    render();
+  </script>
+</body>
+</html>
